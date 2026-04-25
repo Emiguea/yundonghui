@@ -3,6 +3,88 @@ from tkinter import ttk, messagebox
 from database import init_database
 from data_operations import DataOperations
 import os
+import math
+
+
+def safe_float_parse(s, min_value=None, max_value=None):
+    """
+    安全地解析浮点数，处理各种边界情况
+    
+    参数:
+        s: 要解析的字符串
+        min_value: 允许的最小值（可选）
+        max_value: 允许的最大值（可选）
+    
+    返回:
+        解析成功返回浮点数，失败返回 None
+    """
+    if not s or not isinstance(s, str):
+        return None
+    
+    s = s.strip()
+    if not s:
+        return None
+    
+    # 检查是否有多个小数点（无效格式）
+    if s.count('.') > 1:
+        return None
+    
+    # 尝试解析
+    try:
+        value = float(s)
+        
+        # 检查是否是无穷大或 NaN
+        if math.isinf(value) or math.isnan(value):
+            return None
+        
+        # 检查范围
+        if min_value is not None and value < min_value:
+            return None
+        if max_value is not None and value > max_value:
+            return None
+        
+        return value
+    except (ValueError, OverflowError):
+        return None
+
+
+def safe_int_parse(s, min_value=None, max_value=None):
+    """
+    安全地解析整数，处理各种边界情况
+    
+    参数:
+        s: 要解析的字符串
+        min_value: 允许的最小值（可选）
+        max_value: 允许的最大值（可选）
+    
+    返回:
+        解析成功返回整数，失败返回 None
+    """
+    if not s or not isinstance(s, str):
+        return None
+    
+    s = s.strip()
+    if not s:
+        return None
+    
+    # 检查是否包含小数点（整数不应该有小数点）
+    if '.' in s:
+        return None
+    
+    # 尝试解析
+    try:
+        value = int(s)
+        
+        # 检查范围
+        if min_value is not None and value < min_value:
+            return None
+        if max_value is not None and value > max_value:
+            return None
+        
+        return value
+    except (ValueError, OverflowError):
+        return None
+
 
 class SportsMeetingApp:
     def __init__(self, root):
@@ -861,17 +943,17 @@ class SportsMeetingApp:
         event_id = self.event_dict[event_display]
         student_id = self.student_dict[student_display]
         
-        # 解析成绩
+        # 解析成绩（使用安全解析，允许负数以支持特殊项目）
         score_str = self.result_score_var.get().strip()
-        score = float(score_str) if score_str and score_str.replace('.', '', 1).isdigit() else None
+        score = safe_float_parse(score_str)
         
-        # 解析名次
+        # 解析名次（名次必须是正整数）
         rank_str = self.result_rank_var.get().strip()
-        rank = int(rank_str) if rank_str.isdigit() else None
+        rank = safe_int_parse(rank_str, min_value=1)
         
-        # 解析积分
+        # 解析积分（积分必须是非负整数）
         points_str = self.result_points_var.get().strip()
-        points = int(points_str) if points_str.isdigit() else None
+        points = safe_int_parse(points_str, min_value=0)
         
         is_record = self.result_record_var.get()
         
@@ -899,17 +981,17 @@ class SportsMeetingApp:
         item = self.result_tree.item(selection[0])
         result_id = item['values'][0]
         
-        # 解析成绩
+        # 解析成绩（使用安全解析，允许负数以支持特殊项目）
         score_str = self.result_score_var.get().strip()
-        score = float(score_str) if score_str and score_str.replace('.', '', 1).isdigit() else None
+        score = safe_float_parse(score_str)
         
-        # 解析名次
+        # 解析名次（名次必须是正整数）
         rank_str = self.result_rank_var.get().strip()
-        rank = int(rank_str) if rank_str.isdigit() else None
+        rank = safe_int_parse(rank_str, min_value=1)
         
-        # 解析积分
+        # 解析积分（积分必须是非负整数）
         points_str = self.result_points_var.get().strip()
-        points = int(points_str) if points_str.isdigit() else None
+        points = safe_int_parse(points_str, min_value=0)
         
         is_record = self.result_record_var.get()
         
